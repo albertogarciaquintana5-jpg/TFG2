@@ -26,9 +26,13 @@ Frente a esa situación, la aplicación ofrece una herramienta centralizada que 
 - Mejorar la organización del propietario en el cuidado diario.
 - Favorecer un seguimiento más responsable del bienestar animal.
 
-## Objetivo principal
+## Objetivos
 
-Desarrollar una aplicación web sencilla, intuitiva y útil que permita a los dueños de mascotas llevar un control completo y ordenado de la información más importante relacionada con el cuidado, la salud y el seguimiento diario de sus animales.
+- Centralizar en un solo lugar la información relevante del cuidado de cada mascota.
+- Facilitar el seguimiento de salud, vacunas, citas y alimentación.
+- Mejorar la organización del propietario en el cuidado diario de sus animales.
+- Ofrecer una aplicación web sencilla, intuitiva y accesible para consultar y registrar información.
+- Favorecer un seguimiento más responsable del bienestar animal.
 
 ## Funcionalidades principales
 
@@ -70,6 +74,20 @@ PetsLove no solo almacena datos, sino que actúa como una agenda digital de segu
 - Bootstrap 5
 - XAMPP como entorno local de desarrollo
 
+## Capturas de pantalla
+
+### Pantalla de inicio de sesión
+
+![Pantalla de inicio de sesión de PetsLove](docs/screenshots/login.png)
+
+### Panel principal
+
+![Panel principal de PetsLove](docs/screenshots/dashboard.png)
+
+### Gestión de mascotas
+
+![Pantalla de gestión de mascotas en PetsLove](docs/screenshots/mascotas.png)
+
 ## Estructura general del proyecto
 
 ```text
@@ -108,7 +126,7 @@ TFG2/
 - Navegador web actualizado.
 - Permisos de escritura en la carpeta `uploads/` para gestionar archivos multimedia.
 
-## Puesta en marcha
+## Instrucciones básicas para utilizar o visualizar el proyecto
 
 1. Clona o descarga este repositorio.
 2. Coloca la carpeta del proyecto dentro de `htdocs` de XAMPP.
@@ -117,6 +135,8 @@ TFG2/
 5. Configura, si es necesario, las credenciales de conexión en `db_petslove/Database.php`.
 6. Asegúrate de disponer de la estructura de base de datos utilizada por el proyecto.
 7. Accede desde el navegador a `http://localhost/TFG2/`.
+8. Crea una cuenta de usuario o inicia sesión si ya dispones de una.
+9. Registra tus mascotas y utiliza los módulos de salud, vacunas, citas, dietas, multimedia y guía para gestionar su seguimiento.
 
 ## Estructura de base de datos esperada
 
