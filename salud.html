@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f5a49">
+    <title>Seguimiento de salud</title>
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+</head>
+<body class="bg-body-tertiary min-vh-100">
+    <div class="container py-3 py-lg-4">
+        <header class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 mb-4"><div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"><a class="text-decoration-none text-body d-inline-flex align-items-center gap-3" href="dashboard.html"><span class="badge rounded-pill text-bg-success px-3 py-2 fs-6" aria-hidden="true">PL</span><span><span class="d-block fw-semibold fs-5">PetsLove</span><span class="text-secondary small">Gestión de mascotas</span></span></a><div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 gap-sm-3"><span class="text-secondary small">Sesión activa: <strong class="text-body" id="nombreUsuario">...</strong></span><form action="api_auth.php" method="post" class="m-0"><input type="hidden" name="accion" value="logout"><button class="btn btn-outline-secondary btn-sm" type="submit">Cerrar sesión</button></form></div></div></header>
+        <nav class="bg-white border rounded-3 shadow-sm p-2 mb-4" aria-label="Menú principal"><div class="nav nav-pills flex-column flex-md-row gap-2"><a class="nav-link text-body text-md-center" href="dashboard.html">Inicio</a><a class="nav-link text-body text-md-center" href="mascotas.html">Mascotas</a><a class="nav-link active text-md-center" href="salud.html" aria-current="page">Salud</a><a class="nav-link text-body text-md-center" href="vacunas.html">Vacunas</a><a class="nav-link text-body text-md-center" href="citas.html">Citas</a><a class="nav-link text-body text-md-center" href="dietas.html">Dietas</a><a class="nav-link text-body text-md-center" href="multimedia.html">Multimedia</a><a class="nav-link text-body text-md-center" href="guia.html">Guía</a></div></nav>
+        <section class="card border-0 shadow-sm mb-4"><div class="card-body p-4 p-lg-5"><h1 class="h2 mb-2">Seguimiento de salud</h1><p class="text-secondary mb-0">Registra y consulta el seguimiento de salud.</p></div></section>
+        <main class="pb-4"><section class="row g-4"><div class="col-12 col-lg-5"><article class="card border-0 shadow-sm"><div class="card-body p-4"><span class="badge rounded-pill text-bg-success mb-2">Control nuevo</span><h2 class="h4 mb-2">Registrar salud</h2><p class="text-secondary mb-4">Anota peso, síntomas, tratamientos y observaciones de cada revisión.</p><div id="mensajeSalud" class="d-none mb-3" role="alert"></div><form id="saludForm" class="row g-3"><div class="col-12"><label class="form-label" for="id_mascota">Mascota</label><select class="form-select" id="id_mascota" name="id_mascota" required></select></div><div class="col-6"><label class="form-label" for="fecha_control">Fecha de control</label><input class="form-control" type="date" id="fecha_control" name="fecha_control" required></div><div class="col-6"><label class="form-label" for="peso">Peso</label><input class="form-control" type="number" id="peso" name="peso" step="0.01" min="0" required></div><div class="col-12"><label class="form-label" for="estado_general">Estado general</label><input class="form-control" type="text" id="estado_general" name="estado_general" placeholder="Activo, estable, delicado..." required></div><div class="col-12"><label class="form-label" for="sintomas">Síntomas</label><textarea class="form-control" id="sintomas" name="sintomas" rows="3" placeholder="Vomitaba, tos, pérdida de apetito..."></textarea></div><div class="col-12"><label class="form-label" for="tratamiento">Tratamiento</label><textarea class="form-control" id="tratamiento" name="tratamiento" rows="3" placeholder="Medicación, reposo, seguimiento..."></textarea></div><div class="col-12"><label class="form-label" for="observaciones">Observaciones</label><textarea class="form-control" id="observaciones" name="observaciones" rows="3" placeholder="Notas adicionales"></textarea></div><div class="col-12 d-grid"><button class="btn btn-success" type="submit">Guardar control</button></div></form></div></article></div><div class="col-12 col-lg-7"><article class="card border-0 shadow-sm h-100"><div class="card-body p-4"><h2 class="h4 mb-2">Historial de salud</h2><p class="text-secondary mb-4">Lista de revisiones guardadas para todas tus mascotas.</p><div id="listaSalud" class="row g-3"></div></div></article></div></section></main>
+    </div>
+    <script>
+        const API_SALUD_URL = 'api_salud.php';
+        const API_AUTH_URL = 'api_auth.php';
+        const REDIRECT_LOGIN = 'index.html';
+
+        const saludForm = document.getElementById('saludForm');
+        const selectMascota = document.getElementById('id_mascota');
+        const listaSalud = document.getElementById('listaSalud');
+        const mensajeSalud = document.getElementById('mensajeSalud');
+        const nombreUsuario = document.getElementById('nombreUsuario');
+
+        function textoSeguro(texto) {
+            const div = document.createElement('div');
+            div.textContent = texto ?? '';
+            return div.innerHTML;
+        }
+
+        function formatearFecha(fechaTexto) {
+            if (!fechaTexto) {
+                return 'Sin dato';
+            }
+
+            const fecha = new Date(fechaTexto.includes(' ') ? fechaTexto.replace(' ', 'T') : fechaTexto);
+            if (Number.isNaN(fecha.getTime())) {
+                return fechaTexto;
+            }
+
+            return fecha.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            mensajeSalud.className = `alert alert-${tipo}`;
+            mensajeSalud.textContent = texto;
+            mensajeSalud.classList.remove('d-none');
+        }
+
+        function ocultarMensaje() {
+            mensajeSalud.classList.add('d-none');
+            mensajeSalud.textContent = '';
+        }
+
+        function pintarOpcionesMascotas(mascotas) {
+            let opciones = '<option value="">Selecciona una mascota</option>';
+
+            for (const mascota of mascotas) {
+                opciones += `<option value="${mascota.id}">${textoSeguro(mascota.nombre)} - ${textoSeguro(mascota.especie)} (${textoSeguro(mascota.raza)})</option>`;
+            }
+
+            selectMascota.innerHTML = opciones;
+        }
+
+        function crearTarjetaControl(control) {
+            return `<div class="col-12"><article class="card border-0 shadow-sm h-100"><div class="card-body"><div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2"><h3 class="h5 mb-0">${textoSeguro(control.mascota)}</h3><span class="badge rounded-pill bg-light text-dark border">${textoSeguro(formatearFecha(control.fecha_control))}</span></div><p class="mb-1"><strong>Peso:</strong> ${textoSeguro(control.peso)} kg</p><p class="mb-1"><strong>Estado:</strong> ${textoSeguro(control.estado_general)}</p><p class="mb-1"><strong>Síntomas:</strong> ${textoSeguro(control.sintomas || 'Sin síntomas.')}</p><p class="mb-1"><strong>Tratamiento:</strong> ${textoSeguro(control.tratamiento || 'Sin tratamiento.')}</p><p class="mb-0"><strong>Observaciones:</strong> ${textoSeguro(control.observaciones || 'Sin observaciones.')}</p></div></article></div>`;
+        }
+
+        function pintarControles(controles) {
+            if (!controles.length) {
+                listaSalud.innerHTML = '<div class="col-12"><div class="border rounded-3 bg-body-tertiary p-3 text-secondary mb-0">Todavía no hay controles de salud registrados.</div></div>';
+                return;
+            }
+
+            let html = '';
+            for (const control of controles) {
+                html += crearTarjetaControl(control);
+            }
+            listaSalud.innerHTML = html;
+        }
+
+        async function cargarNombreUsuario() {
+            const response = await fetch(API_AUTH_URL);
+            const data = await response.json();
+            nombreUsuario.textContent = (data.usuario?.nombre || 'Invitado').split(' ')[0];
+        }
+
+        async function cargarSalud() {
+            try {
+                const response = await fetch(API_SALUD_URL);
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    window.location.href = REDIRECT_LOGIN;
+                    return;
+                }
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Ha ocurrido un error inesperado.');
+                }
+
+                pintarOpcionesMascotas(data.mascotas || []);
+                pintarControles(data.controles || []);
+                await cargarNombreUsuario();
+            } catch (error) {
+                listaSalud.innerHTML = `<div class="col-12"><div class="border rounded-3 bg-body-tertiary p-3 text-secondary mb-0">${textoSeguro(error.message)}</div></div>`;
+            }
+        }
+
+        async function guardarControl(event) {
+            event.preventDefault();
+            ocultarMensaje();
+
+            try {
+                const response = await fetch(API_SALUD_URL, {
+                    method: 'POST',
+                    body: new FormData(saludForm)
+                });
+                const data = await response.json();
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Ha ocurrido un error inesperado.');
+                }
+
+                mostrarMensaje(data.message, 'success');
+                saludForm.reset();
+                cargarSalud();
+            } catch (error) {
+                mostrarMensaje(error.message, 'danger');
+            }
+        }
+
+        function iniciarSalud() {
+            saludForm.addEventListener('submit', guardarControl);
+            cargarSalud();
+        }
+
+        document.addEventListener('DOMContentLoaded', iniciarSalud);
+    </script>
+</body>
+</html>

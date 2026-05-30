@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f5a49">
+    <title>Guía de cuidados</title>
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+</head>
+<body class="bg-body-tertiary min-vh-100">
+    <div class="container py-3 py-lg-4">
+        <header class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <a class="text-decoration-none text-body d-inline-flex align-items-center gap-3" href="dashboard.html">
+                    <span class="badge rounded-pill text-bg-success px-3 py-2 fs-6">PL</span>
+                    <span>
+                        <span class="d-block fw-semibold fs-5">PetsLove</span>
+                        <span class="text-secondary small">Gestión de mascotas</span>
+                    </span>
+                </a>
+
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 gap-sm-3">
+                    <span class="text-secondary small">
+                        Sesión activa: <strong class="text-body" id="nombreUsuario">...</strong>
+                    </span>
+                    <form action="api_auth.php" method="post" class="m-0">
+                        <input type="hidden" name="accion" value="logout">
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <nav class="bg-white border rounded-3 shadow-sm p-2 mb-4">
+            <div class="nav nav-pills flex-column flex-md-row gap-2">
+                <a class="nav-link text-body text-md-center" href="dashboard.html">Inicio</a>
+                <a class="nav-link text-body text-md-center" href="mascotas.html">Mascotas</a>
+                <a class="nav-link text-body text-md-center" href="salud.html">Salud</a>
+                <a class="nav-link text-body text-md-center" href="vacunas.html">Vacunas</a>
+                <a class="nav-link text-body text-md-center" href="citas.html">Citas</a>
+                <a class="nav-link text-body text-md-center" href="dietas.html">Dietas</a>
+                <a class="nav-link text-body text-md-center" href="multimedia.html">Multimedia</a>
+                <a class="nav-link active text-md-center" href="guia.html">Guía</a>
+            </div>
+        </nav>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h2 mb-2">Guía de cuidados</h1>
+                <p class="text-secondary mb-0">Consulta consejos de cuidado por especie.</p>
+            </div>
+        </section>
+
+        <main class="pb-4">
+            <section class="row g-4">
+                <div class="col-12 col-lg-4">
+                    <article class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <span class="badge rounded-pill text-bg-success mb-2">Búsqueda guiada</span>
+                            <h2 class="h4 mb-2">Filtrar información</h2>
+                            <p class="text-secondary mb-4">
+                                Puedes cargar la guía según una mascota concreta o buscar manualmente por especie y raza.
+                            </p>
+
+                            <div id="mensajeGuia" class="d-none mb-3"></div>
+
+                            <form id="guiaForm" class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="filtroMascota">Mascota</label>
+                                    <select class="form-select" id="filtroMascota" name="id_mascota"></select>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="filtroEspecie">Especie</label>
+                                    <input class="form-control" type="text" id="filtroEspecie" name="especie" placeholder="Perro o Gato">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="filtroRaza">Raza</label>
+                                    <input class="form-control" type="text" id="filtroRaza" name="raza" placeholder="Labrador Retriever">
+                                </div>
+
+                                <div class="col-12 d-grid gap-2">
+                                    <button class="btn btn-success" type="submit">Buscar guía</button>
+                                    <button class="btn btn-outline-success" type="button" id="resetGuia">Ver todas las guías</button>
+                                </div>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-12 col-lg-8">
+                    <article class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h2 class="h4 mb-2">Consejos y recomendaciones</h2>
+                            <p class="text-secondary mb-4">
+                                Información base para mejorar el bienestar, la salud y la rutina de tus mascotas.
+                            </p>
+                            <div id="listaGuias" class="row g-3"></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_GUIA_URL = 'api_guia.php';
+        const API_AUTH_URL = 'api_auth.php';
+        const REDIRECT_LOGIN = 'index.html';
+
+        const guiaForm = document.getElementById('guiaForm');
+        const listaGuias = document.getElementById('listaGuias');
+        const resetGuia = document.getElementById('resetGuia');
+        const filtroMascota = document.getElementById('filtroMascota');
+        const filtroEspecie = document.getElementById('filtroEspecie');
+        const filtroRaza = document.getElementById('filtroRaza');
+        const mensajeGuia = document.getElementById('mensajeGuia');
+        const nombreUsuario = document.getElementById('nombreUsuario');
+
+        function textoSeguro(texto) {
+            const div = document.createElement('div');
+            div.textContent = texto ?? '';
+            return div.innerHTML;
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            mensajeGuia.className = `alert alert-${tipo}`;
+            mensajeGuia.textContent = texto;
+            mensajeGuia.classList.remove('d-none');
+        }
+
+        function ocultarMensaje() {
+            mensajeGuia.classList.add('d-none');
+            mensajeGuia.textContent = '';
+        }
+
+        function pintarOpcionesMascotas(mascotas) {
+            let opciones = '<option value="">Todas mis mascotas</option>';
+
+            for (const mascota of mascotas) {
+                opciones += `<option value="${mascota.id}">${textoSeguro(mascota.nombre)} - ${textoSeguro(mascota.especie)} (${textoSeguro(mascota.raza)})</option>`;
+            }
+
+            filtroMascota.innerHTML = opciones;
+        }
+
+        function aplicarFiltroActual(filtro = {}) {
+            filtroMascota.value = filtro.id_mascota || '';
+            filtroEspecie.value = filtro.especie || '';
+            filtroRaza.value = filtro.raza || '';
+        }
+
+        function crearTarjetaGuia(guia) {
+            return `
+                <div class="col-12">
+                    <article class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
+                                <div>
+                                    <h3 class="h5 mb-1">${textoSeguro(guia.especie)} · ${textoSeguro(guia.raza)}</h3>
+                                    <p class="text-secondary small mb-0">Guía orientativa de cuidados y comportamiento.</p>
+                                </div>
+                                <span class="badge rounded-pill text-bg-success">Ficha informativa</span>
+                            </div>
+                            <p class="mb-2"><strong>Cuidados:</strong> ${textoSeguro(guia.cuidados)}</p>
+                            <p class="mb-2"><strong>Comportamiento:</strong> ${textoSeguro(guia.comportamiento)}</p>
+                            <p class="mb-2"><strong>Enfermedades:</strong> ${textoSeguro(guia.enfermedades)}</p>
+                            <p class="mb-0"><strong>Dieta:</strong> ${textoSeguro(guia.dieta)}</p>
+                        </div>
+                    </article>
+                </div>
+            `;
+        }
+
+        function pintarGuias(guias) {
+            if (!guias.length) {
+                listaGuias.innerHTML = '<div class="col-12"><div class="border rounded-3 bg-body-tertiary p-3 text-secondary mb-0">No hay guías para ese filtro.</div></div>';
+                return;
+            }
+
+            let html = '';
+            for (const guia of guias) {
+                html += crearTarjetaGuia(guia);
+            }
+            listaGuias.innerHTML = html;
+        }
+
+        function construirQueryFiltros() {
+            const params = new URLSearchParams();
+
+            if (filtroMascota.value) {
+                params.set('id_mascota', filtroMascota.value);
+                return params.toString();
+            }
+
+            const especie = filtroEspecie.value.trim();
+            const raza = filtroRaza.value.trim();
+
+            if (especie !== '') {
+                params.set('especie', especie);
+            }
+
+            if (raza !== '') {
+                params.set('raza', raza);
+            }
+
+            return params.toString();
+        }
+
+        async function cargarNombreUsuario() {
+            const response = await fetch(API_AUTH_URL);
+            const data = await response.json();
+            nombreUsuario.textContent = (data.usuario?.nombre || 'Invitado').split(' ')[0];
+        }
+
+        async function cargarGuias(query = '') {
+            ocultarMensaje();
+
+            try {
+                const url = query ? `${API_GUIA_URL}?${query}` : API_GUIA_URL;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    window.location.href = REDIRECT_LOGIN;
+                    return;
+                }
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Ha ocurrido un error inesperado.');
+                }
+
+                pintarOpcionesMascotas(data.mascotas || []);
+                aplicarFiltroActual(data.filtro || {});
+                pintarGuias(data.guias || []);
+                await cargarNombreUsuario();
+            } catch (error) {
+                listaGuias.innerHTML = `<div class="col-12"><div class="border rounded-3 bg-body-tertiary p-3 text-secondary mb-0">${textoSeguro(error.message)}</div></div>`;
+                mostrarMensaje(error.message, 'danger');
+            }
+        }
+
+        function buscarGuias(event) {
+            event.preventDefault();
+            cargarGuias(construirQueryFiltros());
+        }
+
+        function resetearGuias() {
+            guiaForm.reset();
+            cargarGuias();
+        }
+
+        function iniciarGuia() {
+            guiaForm.addEventListener('submit', buscarGuias);
+            resetGuia.addEventListener('click', resetearGuias);
+            cargarGuias();
+        }
+
+        document.addEventListener('DOMContentLoaded', iniciarGuia);
+    </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f5a49">
+    <title>Gestión de mascotas</title>
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+</head>
+<body class="bg-body-tertiary min-vh-100">
+    <div class="container py-3 py-lg-4">
+        <header class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <a class="text-decoration-none text-body d-inline-flex align-items-center gap-3" href="dashboard.html">
+                    <span class="badge rounded-pill text-bg-success px-3 py-2 fs-6" aria-hidden="true">PL</span>
+                    <span><span class="d-block fw-semibold fs-5">PetsLove</span><span class="text-secondary small">Gestión de mascotas</span></span>
+                </a>
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 gap-sm-3">
+                    <span class="text-secondary small">Sesión activa: <strong class="text-body" id="nombreUsuario">...</strong></span>
+                    <form action="api_auth.php" method="post" class="m-0">
+                        <input type="hidden" name="accion" value="logout">
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+        <nav class="bg-white border rounded-3 shadow-sm p-2 mb-4" aria-label="Menú principal">
+            <div class="nav nav-pills flex-column flex-md-row gap-2">
+                <a class="nav-link text-body text-md-center" href="dashboard.html">Inicio</a>
+                <a class="nav-link active text-md-center" href="mascotas.html" aria-current="page">Mascotas</a>
+                <a class="nav-link text-body text-md-center" href="salud.html">Salud</a>
+                <a class="nav-link text-body text-md-center" href="vacunas.html">Vacunas</a>
+                <a class="nav-link text-body text-md-center" href="citas.html">Citas</a>
+                <a class="nav-link text-body text-md-center" href="dietas.html">Dietas</a>
+                <a class="nav-link text-body text-md-center" href="multimedia.html">Multimedia</a>
+                <a class="nav-link text-body text-md-center" href="guia.html">Guía</a>
+            </div>
+        </nav>
+        <section class="card border-0 shadow-sm mb-4"><div class="card-body p-4 p-lg-5"><h1 class="h2 mb-2">Gestión de mascotas</h1><p class="text-secondary mb-0">Añade y consulta la información básica de tus mascotas.</p></div></section>
+        <main class="pb-4"><section class="row g-4"><div class="col-12 col-lg-5"><article class="card border-0 shadow-sm"><div class="card-body p-4"><span class="badge rounded-pill bg-light text-success border mb-3">Nuevo registro</span><h2 class="h4 mb-2">Añadir mascota</h2><p class="text-secondary mb-4">Guarda los datos básicos de tu mascota</p><div id="mensajeMascota" class="d-none mb-3" role="alert"></div><form id="mascotaForm" class="row g-3"><div class="col-12"><label class="form-label" for="nombre">Nombre</label><input class="form-control" type="text" id="nombre" name="nombre" placeholder="Luna" required></div><div class="col-6"><label class="form-label" for="especie">Especie</label><select class="form-select" id="especie" name="especie" required><option value="">Selecciona</option><option value="Perro">Perro</option><option value="Gato">Gato</option><option value="Loro">Loro</option><option value="Conejo">Conejo</option><option value="Otro">Otro</option></select></div><div class="col-6"><label class="form-label" for="sexo">Sexo</label><select class="form-select" id="sexo" name="sexo" required><option value="">Selecciona</option><option value="Macho">Macho</option><option value="Hembra">Hembra</option></select></div><div class="col-12"><label class="form-label" for="raza">Raza</label><input class="form-control" type="text" id="raza" name="raza" placeholder="Labrador Retriever" required></div><div class="col-6"><label class="form-label" for="fecha_nacimiento">Fecha de nacimiento</label><input class="form-control" type="date" id="fecha_nacimiento" name="fecha_nacimiento" required></div><div class="col-6"><label class="form-label" for="peso">Peso actual</label><input class="form-control" type="number" id="peso" name="peso" step="0.01" min="0" placeholder="12.50" required></div><div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="esterilizada" name="esterilizada" value="1"><label class="form-check-label small" for="esterilizada">Mascota esterilizada</label></div></div><div class="col-12"><label class="form-label" for="notas">Notas</label><textarea class="form-control" id="notas" name="notas" rows="4" placeholder="Alergias, costumbres o detalles importantes"></textarea></div><div class="col-12 d-grid"><button class="btn btn-success" type="submit">Guardar mascota</button></div></form></div></article></div><div class="col-12 col-lg-7"><article class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><h2 class="h4 mb-1">Mascotas registradas</h2><p class="text-secondary mb-0">Total actual: <strong id="totalMascotasVista">0</strong></p></div><span class="badge rounded-pill bg-light text-success border">Historial base</span></div><div id="listaMascotas" class="row g-3"></div></div></article></div></section></main>
+    </div>
+    <script>
+        const API_MASCOTAS_URL = 'api_mascotas.php';
+        const API_AUTH_URL = 'api_auth.php';
+        const REDIRECT_LOGIN = 'index.html';
+
+        const mascotaForm = document.getElementById('mascotaForm');
+        const listaMascotas = document.getElementById('listaMascotas');
+        const totalMascotasVista = document.getElementById('totalMascotasVista');
+        const nombreUsuario = document.getElementById('nombreUsuario');
+        const mensajeMascota = document.getElementById('mensajeMascota');
+
+        function textoSeguro(texto) {
+            const div = document.createElement('div');
+            div.textContent = texto ?? '';
+            return div.innerHTML;
+        }
+
+        function formatearFecha(fechaTexto) {
+            if (!fechaTexto) {
+                return 'Sin dato';
+            }
+
+            const fecha = new Date(fechaTexto.includes(' ') ? fechaTexto.replace(' ', 'T') : fechaTexto);
+            if (Number.isNaN(fecha.getTime())) {
+                return fechaTexto;
+            }
+
+            return fecha.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            mensajeMascota.className = `alert alert-${tipo}`;
+            mensajeMascota.textContent = texto;
+            mensajeMascota.classList.remove('d-none');
+        }
+
+        function ocultarMensaje() {
+            mensajeMascota.classList.add('d-none');
+            mensajeMascota.textContent = '';
+        }
+
+        function crearTarjetaMascota(mascota) {
+            const estadoEsterilizacion = mascota.esterilizada == 1 ? 'Esterilizada' : 'Sin esterilizar';
+
+            return `
+                <div class="col-12">
+                    <article class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2">
+                                <div>
+                                    <h3 class="h5 mb-1">${textoSeguro(mascota.nombre)}</h3>
+                                    <p class="text-secondary small mb-0">${textoSeguro(mascota.especie)} · ${textoSeguro(mascota.raza)} · ${textoSeguro(mascota.sexo)}</p>
+                                </div>
+                                <span class="badge rounded-pill bg-light text-dark border">${estadoEsterilizacion}</span>
+                            </div>
+                            <p class="mb-1"><strong>Fecha de nacimiento:</strong> ${textoSeguro(formatearFecha(mascota.fecha_nacimiento))}</p>
+                            <p class="mb-1"><strong>Peso:</strong> ${textoSeguro(mascota.peso)} kg</p>
+                            <p class="mb-0"><strong>Notas:</strong> ${textoSeguro(mascota.notas || 'Sin notas registradas.')}</p>
+                        </div>
+                    </article>
+                </div>
+            `;
+        }
+
+        function pintarMascotas(mascotas) {
+            if (!mascotas.length) {
+                listaMascotas.innerHTML = '<div class="col-12"><div class="border rounded-3 bg-body-tertiary p-3 text-secondary mb-0">Todavía no has registrado ninguna mascota.</div></div>';
+                return;
+            }
+
+            let html = '';
+            for (const mascota of mascotas) {
+                html += crearTarjetaMascota(mascota);
+            }
+            listaMascotas.innerHTML = html;
+        }
+
+        async function cargarNombreUsuario() {
+            const response = await fetch(API_AUTH_URL);
+            const data = await response.json();
+            nombreUsuario.textContent = (data.usuario?.nombre || 'Invitado').split(' ')[0];
+        }
+
+        async function cargarMascotas() {
+            try {
+                const response = await fetch(API_MASCOTAS_URL);
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    window.location.href = REDIRECT_LOGIN;
+                    return;
+                }
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Ha ocurrido un error inesperado.');
+                }
+
+                totalMascotasVista.textContent = data.total || 0;
+                pintarMascotas(data.mascotas || []);
+                await cargarNombreUsuario();
+            } catch (error) {
+                listaMascotas.innerHTML = `<div class="col-12"><div class="border rounded-3 bg-body-tertiary p-3 text-secondary mb-0">${textoSeguro(error.message)}</div></div>`;
+            }
+        }
+
+        async function guardarMascota(event) {
+            event.preventDefault();
+            ocultarMensaje();
+
+            try {
+                const response = await fetch(API_MASCOTAS_URL, {
+                    method: 'POST',
+                    body: new FormData(mascotaForm)
+                });
+                const data = await response.json();
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Ha ocurrido un error inesperado.');
+                }
+
+                mostrarMensaje(data.message, 'success');
+                mascotaForm.reset();
+                cargarMascotas();
+            } catch (error) {
+                mostrarMensaje(error.message, 'danger');
+            }
+        }
+
+        function iniciarMascotas() {
+            mascotaForm.addEventListener('submit', guardarMascota);
+            cargarMascotas();
+        }
+
+        document.addEventListener('DOMContentLoaded', iniciarMascotas);
+    </script>
+</body>
+</html>

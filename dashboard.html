@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f5a49">
+    <title>Panel principal</title>
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+</head>
+<body class="bg-body-tertiary min-vh-100">
+    <div class="container py-3 py-lg-4">
+        <header class="bg-white border rounded-3 shadow-sm p-3 p-lg-4 mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <a class="text-decoration-none text-body d-inline-flex align-items-center gap-3" href="dashboard.html">
+                    <span class="badge rounded-pill text-bg-success px-3 py-2 fs-6" aria-hidden="true">PL</span>
+                    <span>
+                        <span class="d-block fw-semibold fs-5">PetsLove</span>
+                        <span class="text-secondary small">Gestión de mascotas</span>
+                    </span>
+                </a>
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 gap-sm-3">
+                    <span class="text-secondary small">Sesión activa: <strong class="text-body" id="nombreUsuario">...</strong></span>
+                    <form action="api_auth.php" method="post" class="m-0">
+                        <input type="hidden" name="accion" value="logout">
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <nav class="bg-white border rounded-3 shadow-sm p-2 mb-4" aria-label="Menú principal">
+            <div class="nav nav-pills flex-column flex-md-row gap-2">
+                <a class="nav-link active text-md-center" href="dashboard.html" aria-current="page">Inicio</a>
+                <a class="nav-link text-body text-md-center" href="mascotas.html">Mascotas</a>
+                <a class="nav-link text-body text-md-center" href="salud.html">Salud</a>
+                <a class="nav-link text-body text-md-center" href="vacunas.html">Vacunas</a>
+                <a class="nav-link text-body text-md-center" href="citas.html">Citas</a>
+                <a class="nav-link text-body text-md-center" href="dietas.html">Dietas</a>
+                <a class="nav-link text-body text-md-center" href="multimedia.html">Multimedia</a>
+                <a class="nav-link text-body text-md-center" href="guia.html">Guía</a>
+            </div>
+        </nav>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h2 mb-2">Panel principal</h1>
+                <p class="text-secondary mb-0">Consulta el resumen general de tus mascotas.</p>
+            </div>
+        </section>
+
+        <main class="pb-4">
+            <section class="row g-3 mb-4">
+                <div class="col-6 col-lg-2"><article class="card border-0 shadow-sm h-100 text-center"><div class="card-body py-4"><div class="text-secondary text-uppercase small fw-semibold">Mascotas</div><div class="display-6 fw-bold my-2" id="totalMascotas">0</div><div class="text-secondary small">Fichas activas en tu espacio</div></div></article></div>
+                <div class="col-6 col-lg-2"><article class="card border-0 shadow-sm h-100 text-center"><div class="card-body py-4"><div class="text-secondary text-uppercase small fw-semibold">Controles</div><div class="display-6 fw-bold my-2" id="totalControles">0</div><div class="text-secondary small">Seguimientos de salud guardados</div></div></article></div>
+                <div class="col-6 col-lg-2"><article class="card border-0 shadow-sm h-100 text-center"><div class="card-body py-4"><div class="text-secondary text-uppercase small fw-semibold">Vacunas</div><div class="display-6 fw-bold my-2" id="totalVacunas">0</div><div class="text-secondary small">Entradas de calendario preventivo</div></div></article></div>
+                <div class="col-6 col-lg-2"><article class="card border-0 shadow-sm h-100 text-center"><div class="card-body py-4"><div class="text-secondary text-uppercase small fw-semibold">Citas</div><div class="display-6 fw-bold my-2" id="totalCitas">0</div><div class="text-secondary small">Visitas veterinarias organizadas</div></div></article></div>
+                <div class="col-6 col-lg-2"><article class="card border-0 shadow-sm h-100 text-center"><div class="card-body py-4"><div class="text-secondary text-uppercase small fw-semibold">Dietas</div><div class="display-6 fw-bold my-2" id="totalDietas">0</div><div class="text-secondary small">Rutinas nutricionales definidas</div></div></article></div>
+                <div class="col-6 col-lg-2"><article class="card border-0 shadow-sm h-100 text-center"><div class="card-body py-4"><div class="text-secondary text-uppercase small fw-semibold">Archivos</div><div class="display-6 fw-bold my-2" id="totalMultimedia">0</div><div class="text-secondary small">Fotos y documentos asociados</div></div></article></div>
+            </section>
+
+            <section class="row g-3 mb-4">
+                <div class="col-12 col-xl-7">
+                    <article class="card border-0 shadow-sm h-100"><div class="card-body"><span class="badge rounded-pill bg-light text-success border mb-3">Radar del día</span><div class="row g-3"><div class="col-12"><div class="bg-body-tertiary border rounded-3 p-3 h-100"><h3 class="h5 mb-2">Mascota más reciente</h3><p class="mb-0" id="mascotaReciente">Todavía no tienes mascotas registradas.</p></div></div><div class="col-12 col-md-6"><div class="bg-body-tertiary border rounded-3 p-3 h-100"><h3 class="h5 mb-2">Próxima vacuna</h3><p class="mb-0" id="proximaVacuna">Sin recordatorios pendientes.</p></div></div><div class="col-12 col-md-6"><div class="bg-body-tertiary border rounded-3 p-3 h-100"><h3 class="h5 mb-2">Próxima cita veterinaria</h3><p class="mb-0" id="proximaCita">No hay citas futuras registradas.</p></div></div></div></div></article>
+                </div>
+                <div class="col-12 col-xl-5">
+                    <article class="card border-0 shadow-sm h-100"><div class="card-body"><span class="badge rounded-pill bg-light text-success border mb-3">Nutrición</span><h3 class="h4 mb-2">Última dieta guardada</h3><p class="text-secondary mb-4">Mantén a la vista el último objetivo nutricional para ajustar el plan diario con menos pasos.</p><div class="bg-body-tertiary border rounded-3 p-3"><p class="mb-0" id="ultimaDieta">Sin dietas registradas todavía.</p></div></div></article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_DASHBOARD_URL = 'api_dashboard.php';
+        const REDIRECT_LOGIN = 'index.html';
+
+        const nombreUsuario = document.getElementById('nombreUsuario');
+        const totalMascotas = document.getElementById('totalMascotas');
+        const totalControles = document.getElementById('totalControles');
+        const totalVacunas = document.getElementById('totalVacunas');
+        const totalCitas = document.getElementById('totalCitas');
+        const totalDietas = document.getElementById('totalDietas');
+        const totalMultimedia = document.getElementById('totalMultimedia');
+        const mascotaReciente = document.getElementById('mascotaReciente');
+        const proximaVacuna = document.getElementById('proximaVacuna');
+        const proximaCita = document.getElementById('proximaCita');
+        const ultimaDieta = document.getElementById('ultimaDieta');
+
+        function formatearFecha(fechaTexto) {
+            if (!fechaTexto) {
+                return 'Sin dato';
+            }
+
+            const fecha = new Date(fechaTexto.includes(' ') ? fechaTexto.replace(' ', 'T') : fechaTexto);
+            if (Number.isNaN(fecha.getTime())) {
+                return fechaTexto;
+            }
+
+            return fecha.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        function formatearFechaHora(fechaTexto) {
+            if (!fechaTexto) {
+                return 'Sin dato';
+            }
+
+            const fecha = new Date(fechaTexto.includes(' ') ? fechaTexto.replace(' ', 'T') : fechaTexto);
+            if (Number.isNaN(fecha.getTime())) {
+                return fechaTexto;
+            }
+
+            return fecha.toLocaleString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function pintarTotales(totales = {}) {
+            totalMascotas.textContent = totales.total_mascotas || 0;
+            totalControles.textContent = totales.total_controles || 0;
+            totalVacunas.textContent = totales.total_vacunas || 0;
+            totalCitas.textContent = totales.total_citas || 0;
+            totalDietas.textContent = totales.total_dietas || 0;
+            totalMultimedia.textContent = totales.total_multimedia || 0;
+        }
+
+        function pintarResumen(data) {
+            nombreUsuario.textContent = (data.usuario?.nombre || 'Invitado').split(' ')[0];
+            pintarTotales(data.totales);
+
+            if (data.mascota_reciente) {
+                mascotaReciente.textContent = `${data.mascota_reciente.nombre} · ${data.mascota_reciente.especie} · ${data.mascota_reciente.raza}`;
+            }
+
+            if (data.proxima_vacuna) {
+                proximaVacuna.textContent = `${data.proxima_vacuna.mascota}: ${data.proxima_vacuna.nombre_vacuna} · ${formatearFecha(data.proxima_vacuna.proximo_refuerzo)}`;
+            }
+
+            if (data.proxima_cita) {
+                proximaCita.textContent = `${data.proxima_cita.mascota}: ${data.proxima_cita.motivo} en ${data.proxima_cita.clinica} · ${formatearFechaHora(data.proxima_cita.fecha_cita)}`;
+            }
+
+            if (data.ultima_dieta) {
+                ultimaDieta.textContent = `${data.ultima_dieta.mascota}: ${data.ultima_dieta.objetivo} · ${data.ultima_dieta.tipo_alimento} · ${data.ultima_dieta.racion_diaria}`;
+            }
+        }
+
+        async function cargarDashboard() {
+            try {
+                const response = await fetch(API_DASHBOARD_URL);
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    window.location.href = REDIRECT_LOGIN;
+                    return;
+                }
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Ha ocurrido un error inesperado.');
+                }
+
+                pintarResumen(data);
+            } catch (error) {
+                mascotaReciente.textContent = error.message;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', cargarDashboard);
+    </script>
+</body>
+</html>
